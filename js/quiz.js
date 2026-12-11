@@ -1,20 +1,20 @@
 const quiz = {
   active: false,
-  visiblePage: null,   // imaginea văzută acum de cameră
-  page: null,          // imaginea întrebării afișate (rămâne și după ce iese din cadru)
-  state: {}            // pentru fiecare imagine: { order, wrong: [], done }
+  visiblePage: null,   // image currently seen by the camera
+  page: null,          // image of the displayed question (stays even after it leaves the frame)
+  state: {}            // for each image: { order, wrong: [], done }
 };
 
 function quizState(page) {
   if (!quiz.state[page]) {
-    // amestecăm variantele o singură dată
+    // shuffle the options only once
     const order = QUIZ[page].options.slice().sort(() => Math.random() - 0.5);
     quiz.state[page] = { order, wrong: [], done: false };
   }
   return quiz.state[page];
 }
 
-// Scorul numără doar răspunsurile corecte din prima încercare
+// The score counts only answers that were correct on the first try
 function quizScore() {
   const states = Object.values(quiz.state);
   return {
@@ -24,8 +24,8 @@ function quizScore() {
   };
 }
 
-// Cronometru: măsoară cât durează quiz-ul, fără limită de timp.
-// Se oprește când toate întrebările sunt rezolvate.
+// Stopwatch: measures how long the quiz takes, with no time limit.
+// It stops when all questions are solved.
 let quizStart = null;
 let quizEnd = null;
 let clockTimer = null;
@@ -49,7 +49,7 @@ function updateClock() {
   if (clock) clock.textContent = `Timp: ${formatClock(elapsedSeconds())}`;
 }
 
-const RESULT_AFTER_SECONDS = 5;   // după câte secunde fără imagine afișăm scorul
+const RESULT_AFTER_SECONDS = 5;   // after how many seconds without an image we show the score
 let resultTimer = null;
 
 function showResult() {
@@ -71,11 +71,11 @@ function hideResult() {
 function renderQuiz() {
   const panel = document.querySelector('#quiz');
   const solved = Object.values(quiz.state).filter((s) => s.done).length;
-  const score = quizScore().correct;   // corecte din prima
+  const score = quizScore().correct;   // correct on the first try
   const optionsBox = document.querySelector('#quiz-options');
   const feedback = panel.querySelector('p');
 
-  // oprim cronometrul la ultima întrebare
+  // stop the stopwatch at the last question
   if (solved === QUIZ.length && quizEnd === null) quizEnd = Date.now();
   panel.querySelector('small').innerHTML = '';
   panel.querySelector('small').append(
@@ -128,7 +128,7 @@ function setQuizActive(active) {
   quiz.active = active;
   clearTimeout(resultTimer);
   hideResult();
-  document.body.classList.toggle('quiz-on', active);   // CSS ascunde panourile cu informații
+  document.body.classList.toggle('quiz-on', active);   // CSS hides the information panels
   document.querySelector('#quiz').hidden = !active;
   document.querySelector('#quiz-button').textContent = active ? 'Închide quiz' : 'Quiz';
   clearInterval(clockTimer);
@@ -148,10 +148,10 @@ window.addEventListener('DOMContentLoaded', () => {
       clearTimeout(resultTimer);
       if (quiz.active) { hideResult(); quiz.page = page; renderQuiz(); }
     });
-    // întrebarea rămâne pe ecran și fără imagine
+    // the question stays on screen even without an image
     target.addEventListener('targetLost', () => {
       if (quiz.visiblePage === page) quiz.visiblePage = null;
-      // fără imagine câteva secunde, afișăm scorul (dacă s-a răspuns la ceva)
+      // no image for a few seconds: show the score (if anything was answered)
       clearTimeout(resultTimer);
       resultTimer = setTimeout(() => {
         if (quiz.active && quiz.visiblePage === null && quizScore().answered > 0) showResult();
@@ -159,12 +159,12 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // butonul de quiz apare după pornirea camerei
+  // the quiz button appears after the camera starts
   document.querySelector('a-scene').addEventListener('arReady', () => {
     document.querySelector('#quiz-button').hidden = false;
   });
   document.querySelector('#quiz-button').addEventListener('click', () => {
-    // la închidere arătăm întâi scorul
+    // on closing, show the score first
     if (quiz.active && quizScore().answered > 0) showResult();
     else setQuizActive(!quiz.active);
   });

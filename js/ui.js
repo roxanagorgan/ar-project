@@ -1,5 +1,5 @@
-let visibleTargets = 0;   // câte imagini se văd acum în cameră
-let pointerMoved = 0;     // cât s-a mișcat degetul sau mouse-ul de la apăsare (pixeli)
+let visibleTargets = 0;   // how many images are visible in the camera now
+let pointerMoved = 0;     // how far the finger or mouse moved since pressing (pixels)
 
 function showInfo(item, isPart) {
   const info = document.querySelector('#info');
@@ -12,7 +12,7 @@ function showInfo(item, isPart) {
   document.querySelector('#reset').style.display = 'block';
 }
 
-// Eticheta cu locul corpului ceresc în Sistemul Solar
+// Label with the body's place in the Solar System
 function setSpace(page) {
   const place = document.querySelector('#place');
   if (page) {
@@ -29,26 +29,26 @@ function hideInfo() {
 }
 
 // =====================================================================
-// Imagine nerecunoscută
+// Unrecognized image
 // =====================================================================
-// MindAR anunță doar când recunoaște o imagine, nu și când vede una necunoscută.
-// De aceea estimăm: dacă în cadru sunt multe detalii câteva secunde și nimic nu e
-// recunoscut, cadrul devine roșu. Cu ?debug în adresă se vede valoarea măsurată.
+// MindAR only reports when it recognizes an image, not when it sees an unknown one.
+// So we estimate: if the frame contains many details for a few seconds and nothing is
+// recognized, the frame turns red. With ?debug in the address the measured value is shown.
 
 const UNKNOWN = {
-  on: 0.12,      // peste această valoare considerăm că e ceva în cadru
-  off: 0.08,     // sub ea considerăm cadrul gol
-  seconds: 3     // secunde de așteptare înainte de eroare
+  on: 0.12,      // above this value we consider there is something in the frame
+  off: 0.08,     // below it we consider the frame empty
+  seconds: 3     // seconds to wait before the error
 };
 const GUIDE_TEXT = 'Poziționează o imagine din Sistemul Solar în fața camerei';
 const UNKNOWN_TEXT = 'Nu recunosc imaginea. Folosește una dintre imaginile din Sistemul Solar și ține-o întreagă în cadru, fără reflexii.';
 
-let detailSince = null;   // de când se văd detalii în cadru
+let detailSince = null;   // since when details have been visible in the frame
 const sample = document.createElement('canvas');
 sample.width = 100;
 sample.height = 140;
 
-// Cât de detaliată e o zonă: proporția pixelilor care diferă mult de vecinii lor
+// How detailed an area is: the share of pixels that differ a lot from their neighbours
 function detailAmount(source, sx, sy, sw, sh) {
   const ctx = sample.getContext('2d', { willReadFrequently: true });
   const { width: w, height: h } = sample;
@@ -68,12 +68,12 @@ function detailAmount(source, sx, sy, sw, sh) {
   return edges / ((w - 1) * (h - 1));
 }
 
-// Măsoară detaliile din zona camerei care se vede în interiorul cadrului
+// Measures the details in the part of the camera view that is inside the frame
 function detailInFrame() {
   const video = document.querySelector('video');
   if (!video || !video.videoWidth) return null;
   const frame = document.querySelector('#frame span').getBoundingClientRect();
-  const shown = video.getBoundingClientRect();   // video-ul poate fi mărit și decupat pe ecran
+  const shown = video.getBoundingClientRect();   // the video may be enlarged and cropped on screen
   const scale = video.videoWidth / shown.width;
   return detailAmount(video, (frame.left - shown.left) * scale, (frame.top - shown.top) * scale,
     frame.width * scale, frame.height * scale);
@@ -88,7 +88,7 @@ function setUnknown(unknown) {
 }
 
 function checkUnknownImage() {
-  if (document.querySelector('#frame').hidden) return;   // o imagine e deja recunoscută
+  if (document.querySelector('#frame').hidden) return;   // an image is already recognized
   const detail = detailInFrame();
   if (detail === null) return;
 
@@ -100,7 +100,7 @@ function checkUnknownImage() {
   if (location.search.includes('debug')) showDebug(detail);
 }
 
-// Doar cu ?debug în adresă: afișează valoarea măsurată
+// Only with ?debug in the address: shows the measured value
 function showDebug(detail) {
   let box = document.querySelector('#debug');
   if (!box) {
@@ -115,21 +115,21 @@ function showDebug(detail) {
 
 function setGuide(visible) {
   document.querySelector('#guide').hidden = !visible;
-  document.querySelector('#frame').hidden = !visible;   // cadrul apare odată cu mesajul
+  document.querySelector('#frame').hidden = !visible;   // the frame appears together with the message
   detailSince = null;
-  setUnknown(false);   // cadru alb, mesaj obișnuit
+  setUnknown(false);   // white frame, normal message
 }
 
-// MindAR spune doar că pornirea camerei a eșuat. Ca să aflăm motivul, cerem camera
-// încă o dată: browserul răspunde cu tipul erorii.
+// MindAR only says that starting the camera failed. To find the reason, we ask for the
+// camera once more: the browser answers with the type of the error.
 async function cameraErrorMessage() {
-  // fără HTTPS sau localhost, browserul nu oferă acces la cameră
+  // without HTTPS or localhost, the browser does not give access to the camera
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     return 'Browserul nu permite folosirea camerei aici. Deschide aplicația prin HTTPS sau pe localhost, în Chrome, Safari sau Firefox.';
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    stream.getTracks().forEach((track) => track.stop());   // eliberăm camera
+    stream.getTracks().forEach((track) => track.stop());   // release the camera
   } catch (error) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
       return 'Accesul la cameră a fost refuzat. Permite camera din setările browserului (sau ale sistemului), apoi încearcă din nou.';
@@ -148,7 +148,7 @@ function setupStart() {
   const scene = document.querySelector('a-scene');
   const button = document.querySelector('#start-button');
 
-  // butonul se activează când scena e pregătită
+  // the button is enabled when the scene is ready
   const enable = () => { button.disabled = false; button.textContent = 'Pornește camera'; };
   if (scene.renderStarted) enable();
   else scene.addEventListener('renderstart', enable);
@@ -173,9 +173,9 @@ function setupStart() {
   document.querySelector('#retry-button').addEventListener('click', () => location.reload());
 }
 
-// Când o imagine apare sau dispare din cameră (evenimentele MindAR)
+// When an image appears in or disappears from the camera (MindAR events)
 window.addEventListener('DOMContentLoaded', () => {
-  // dacă A-Frame nu s-a încărcat, components.js a afișat deja un mesaj de eroare
+  // if A-Frame did not load, components.js already showed an error message
   if (typeof AFRAME === 'undefined') return;
 
   setupStart();

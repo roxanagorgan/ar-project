@@ -72,7 +72,7 @@ Componentele A-Frame trebuie înregistrate **înainte** ca `<a-scene>` să fie p
 ## Convenții
 
 - Tot textul vizibil pentru utilizator este în **română**, cu diacritice corecte (ă, â, î, ș, ț — cu virgulă, nu cu sedilă).
-- Comentariile din cod sunt în română și explică *de ce*, pe înțelesul unui începător în 3D.
+- Comentariile din cod sunt în engleză, scurte, în limbaj simplu, și explică *de ce*, pe înțelesul unui începător în 3D. Textul vizibil pentru utilizator rămâne în română.
 - Cheile din `PARTS` și valorile `part-info` sunt fără diacritice (`pamant`, `luna`, `coroana`).
 - Unitatea de măsură în scenă: **1 = lățimea imaginii tipărite**. Modelele stau la `z ≈ 0.3`, adică „ies” din pagină spre cameră.
 - Orice obiect care trebuie să fie atins primește componenta `part-info`, care adaugă singură clasa `.clickable`.

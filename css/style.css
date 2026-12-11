@@ -1,4 +1,4 @@
-/* fără scroll: aplicația ocupă exact ecranul */
+/* no scrolling: the app fills exactly the screen */
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { font-family: system-ui, sans-serif; }
 
@@ -27,7 +27,7 @@ body { font-family: system-ui, sans-serif; }
   display: none;
 }
 
-/* Ecranul de start și cel de eroare acoperă tot ecranul */
+/* The start and error screens cover the whole screen */
 .screen {
   position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -48,21 +48,21 @@ body { font-family: system-ui, sans-serif; }
   background: var(--panel); color: var(--text); font-size: 15px; text-align: center;
 }
 
-/* atributul hidden trebuie să câștige în fața lui display: flex */
+/* the hidden attribute must win over display: flex */
 [hidden] { display: none !important; }
 
-/* Cadrul de încadrare: aceeași proporție ca imaginile arătate camerei (1000×1400 = 5:7).
-   pointer-events: none, ca să nu blocheze atingerile de pe scenă. */
+/* Framing box: same proportion as the images shown to the camera (1000×1400 = 5:7).
+   pointer-events: none, so it does not block touches on the scene. */
 #frame {
   position: fixed; inset: 0; z-index: 5; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
-  padding-bottom: 60px;   /* loc pentru mesajul de jos */
+  padding-bottom: 60px;   /* room for the message at the bottom */
 }
 #frame span {
-  --w: min(80vw, 50vh);   /* lățimea; înălțimea (7/5 din ea) rămâne sub 70% din ecran */
+  --w: min(80vw, 50vh);   /* width; the height (7/5 of it) stays under 70% of the screen */
   width: var(--w); height: calc(var(--w) * 1.4);
   border: 2px dashed var(--frame-line); border-radius: 14px;
-  /* primul strat: contur închis, ca linia albă să se vadă și pe fundal deschis; al doilea: întunecă exteriorul */
+  /* first layer: dark outline, so the white line is visible on a light background; second: darkens the outside */
   box-shadow: 0 0 0 3px var(--frame-outline), 0 0 0 100vmax var(--frame-shade);
 }
 
@@ -85,7 +85,7 @@ body { font-family: system-ui, sans-serif; }
   padding: 6px 12px; border: 0; border-radius: 8px;
   background: var(--accent); color: var(--text); font-size: 14px; cursor: pointer;
 }
-/* în timpul quiz-ului ascundem panourile care ar dezvălui răspunsurile */
+/* during the quiz we hide the panels that would reveal the answers */
 body.quiz-on #info, body.quiz-on #place { display: none !important; }
 #quiz-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 #quiz #quiz-options button { text-align: left; padding: 8px 12px; background: var(--option); }
@@ -93,19 +93,19 @@ body.quiz-on #info, body.quiz-on #place { display: none !important; }
 #quiz #quiz-options button.wrong { background: var(--wrong); }
 #quiz #quiz-options button:disabled { cursor: default; }
 
-/* Imagine nerecunoscută: cadrul și mesajul devin roșii */
+/* Unrecognized image: the frame and the message turn red */
 #frame.unknown span { border: 3px solid var(--error); }
 #guide.unknown { background: var(--error-panel); max-width: 460px; }
 
-/* Scorul final al quiz-ului */
+/* Final quiz score */
 #quiz-result {
-  --w: min(80vw, 50vh);   /* aceeași lățime ca cadrul de încadrare */
+  --w: min(80vw, 50vh);   /* same width as the framing box */
   position: fixed; inset: 0; z-index: 50;
   display: flex; align-items: center; justify-content: center;
-  padding-bottom: 60px;   /* același loc ca la cadru, ca să fie aliniat cu el */
+  padding-bottom: 60px;   /* same room as for the frame, so it is aligned with it */
   background: var(--overlay);
 }
-/* Cardul are exact lățimea cadrului; textele se micșorează odată cu el */
+/* The card has exactly the frame's width; texts shrink along with it */
 #quiz-result .box {
   box-sizing: border-box; width: var(--w); max-height: calc(var(--w) * 1.4);
   padding: calc(var(--w) * 0.06); border-radius: 14px; text-align: center; overflow: hidden;

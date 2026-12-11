@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="css/colors.css">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Ordinea contează: întâi A-Frame, apoi MindAR, apoi scripturile proprii. -->
+  <!-- Order matters: first A-Frame, then MindAR, then our own scripts. -->
 
-  <!-- A-Frame: scena 3D -->
+  <!-- A-Frame: the 3D scene -->
   <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"></script>
-  <!-- MindAR: recunoaște și urmărește imaginile -->
+  <!-- MindAR: recognizes and tracks the images -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <script src="js/content.js"></script>
@@ -22,24 +22,24 @@
 </head>
 
 <body>
-  <!-- Ecranul de start -->
+  <!-- Start screen -->
   <div id="start" class="screen">
     <h1>Sistemul Solar AR</h1>
     <p>Manual interactiv în realitate augmentată. Pornește camera, apoi poziționează o imagine din Sistemul Solar în fața ei.</p>
     <button id="start-button" disabled>Se încarcă…</button>
   </div>
 
-  <!-- Eroare la pornirea camerei (textul vine din ui.js) -->
+  <!-- Camera start error (the text comes from ui.js) -->
   <div id="error" class="screen" hidden>
     <h1>Camera nu a putut porni</h1>
     <p></p>
     <button id="retry-button">Încearcă din nou</button>
   </div>
 
-  <!-- Cadrul în care se așază imaginea -->
+  <!-- The frame where the image is placed -->
   <div id="frame" hidden><span></span></div>
 
-  <!-- Mesaj de ghidare, cât timp nu e recunoscută nicio imagine -->
+  <!-- Guide message, while no image is recognized -->
   <div id="guide" hidden>Poziționează o imagine din Sistemul Solar în fața camerei</div>
 
   <div id="info">
@@ -60,7 +60,7 @@
     <button id="quiz-restart" hidden>De la început</button>
   </div>
 
-  <!-- Scorul final al quiz-ului -->
+  <!-- Final quiz score -->
   <div id="quiz-result" hidden>
     <div class="box">
       <h2>Scorul tău</h2>
@@ -74,8 +74,8 @@
   </div>
 
   <!--
-    assets/targets.mind conține imaginile recunoscute, în această ordine:
-    0 Pământ, 1 Marte, 2 Saturn, 3 Soare, 4 Mercur, 5 Venus, 6 Jupiter, 7 Uranus, 8 Neptun.
+    assets/targets.mind contains the recognized images, in this order:
+    0 Earth, 1 Mars, 2 Saturn, 3 Sun, 4 Mercury, 5 Venus, 6 Jupiter, 7 Uranus, 8 Neptune.
   -->
   <a-scene
     mindar-image="imageTargetSrc: ./assets/targets.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 10; warmupTolerance: 3; missTolerance: 3;"
@@ -84,7 +84,7 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <!-- cursor + raycaster: atingerea trimite o rază care caută obiecte .clickable -->
+    <!-- cursor + raycaster: a touch sends a ray that looks for .clickable objects -->
     <a-camera position="0 0 0" look-controls="enabled: false"
               cursor="fuse: false; rayOrigin: mouse;"
               raycaster="far: 10000; objects: .clickable"></a-camera>
@@ -92,29 +92,29 @@
     <a-entity light="type: ambient; intensity: 0.5"></a-entity>
     <a-entity light="type: directional; intensity: 1.1" position="-1 1 1"></a-entity>
 
-    <!-- Unitatea de măsură: 1 = lățimea imaginii. position z = cât „iese" modelul spre cameră. -->
+    <!-- Unit of measure: 1 = image width. position z = how far the model "sticks out" towards the camera. -->
 
-    <!-- ================= PAGINA 0: PĂMÂNTUL ================= -->
+    <!-- ================= PAGE 0: EARTH ================= -->
     <a-entity mindar-image-target="targetIndex: 0" data-page="0"
                  smooth-pose space-backdrop="src: assets/backgrounds/0-pamant.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- texturi reale (sursa și licența sunt în README) -->
+        <!-- real textures (source and license are in the README) -->
         <a-sphere part-info="pamant" radius="0.25" segments-width="64" segments-height="48"
                   material="src: assets/textures/earth.jpg; roughness: 1; metalness: 0"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 60000; easing: linear"></a-sphere>
-        <!-- norii: strat transparent, puțin mai mare decât planeta -->
+        <!-- clouds: transparent layer, slightly larger than the planet -->
         <a-sphere radius="0.255" segments-width="64" segments-height="48"
                   material="src: assets/textures/earth_clouds.jpg; shader: flat; transparent: true; blending: additive; opacity: 0.8; depthWrite: false"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 45000; easing: linear"></a-sphere>
 
-        <!-- pivot care se rotește: Luna orbitează -->
+        <!-- rotating pivot: the Moon orbits -->
         <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear">
           <a-sphere part-info="luna" radius="0.07" segments-width="64" segments-height="48" material="src: assets/textures/moon.jpg; roughness: 1; metalness: 0" position="0.45 0 0"></a-sphere>
         </a-entity>
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 1: MARTE ================= -->
+    <!-- ================= PAGE 1: MARS ================= -->
     <a-entity mindar-image-target="targetIndex: 1" data-page="1"
                  smooth-pose space-backdrop="src: assets/backgrounds/1-marte.jpg">
       <a-entity interactive-model position="0 0 0.3">
@@ -131,16 +131,16 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 2: SATURN ================= -->
+    <!-- ================= PAGE 2: SATURN ================= -->
     <a-entity mindar-image-target="targetIndex: 2" data-page="2"
                  smooth-pose space-backdrop="src: assets/backgrounds/2-saturn.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- sistemul e înclinat, ca să se vadă inelele -->
+        <!-- the system is tilted, so the rings are visible -->
         <a-entity rotation="0 0 15">
           <a-sphere part-info="saturn" radius="0.2" segments-width="64" segments-height="48"
                   material="src: assets/textures/saturn.jpg; roughness: 1; metalness: 0"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 30000; easing: linear"></a-sphere>
-          <!-- inelele, cu textură reală (radial-ring-uv o întinde corect) -->
+          <!-- the rings, with a real texture (radial-ring-uv stretches it correctly) -->
           <a-ring part-info="inele" radius-inner="0.25" radius-outer="0.45" segments-theta="96"
                   radial-ring-uv="inner: 0.25; outer: 0.45"
                   rotation="-70 0 0"
@@ -153,15 +153,15 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 3: SOARELE ================= -->
+    <!-- ================= PAGE 3: SUN ================= -->
     <a-entity mindar-image-target="targetIndex: 3" data-page="3"
                  smooth-pose space-backdrop="src: assets/backgrounds/3-soare.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- flat: nu e afectat de lumini, pare că strălucește -->
+        <!-- flat: not affected by lights, looks like it glows -->
         <a-sphere part-info="soare" radius="0.25" segments-width="64" segments-height="48"
                   material="shader: flat; src: assets/textures/sun.jpg"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 90000; easing: linear"></a-sphere>
-        <!-- strălucire: sferă mai mare și transparentă -->
+        <!-- glow: larger, transparent sphere -->
         <a-sphere radius="0.29" segments-width="32" segments-height="24"
                   material="shader: flat; color: #ff9a1f; transparent: true; opacity: 0.22; blending: additive; depthWrite: false"></a-sphere>
         <a-sphere part-info="pata" radius="0.035" position="0.08 0.06 0.23"
@@ -171,7 +171,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 4: MERCUR ================= -->
+    <!-- ================= PAGE 4: MERCURY ================= -->
     <a-entity mindar-image-target="targetIndex: 4" data-page="4"
                  smooth-pose space-backdrop="src: assets/backgrounds/4-mercur.jpg">
       <a-entity interactive-model position="0 0 0.3">
@@ -179,7 +179,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 5: VENUS ================= -->
+    <!-- ================= PAGE 5: VENUS ================= -->
     <a-entity mindar-image-target="targetIndex: 5" data-page="5"
                  smooth-pose space-backdrop="src: assets/backgrounds/5-venus.jpg">
       <a-entity interactive-model position="0 0 0.3">
@@ -187,12 +187,12 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 6: JUPITER ================= -->
+    <!-- ================= PAGE 6: JUPITER ================= -->
     <a-entity mindar-image-target="targetIndex: 6" data-page="6"
                  smooth-pose space-backdrop="src: assets/backgrounds/6-jupiter.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- Jupiter și Marea Pată Roșie se rotesc împreună. Pata se vede în textură;
-             sfera invizibilă de peste ea există doar ca să poată fi atinsă -->
+        <!-- Jupiter and the Great Red Spot rotate together. The spot is visible in the texture;
+             the invisible sphere over it exists only so it can be touched -->
         <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
           <a-sphere part-info="jupiter" radius="0.26" segments-width="64" segments-height="48" material="src: assets/textures/jupiter.jpg; roughness: 1; metalness: 0"></a-sphere>
           <a-sphere part-info="marea_pata" radius="0.045" position="0.173 -0.089 0.173"
@@ -213,11 +213,11 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 7: URANUS ================= -->
+    <!-- ================= PAGE 7: URANUS ================= -->
     <a-entity mindar-image-target="targetIndex: 7" data-page="7"
                  smooth-pose space-backdrop="src: assets/backgrounds/7-uranus.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- axa foarte înclinată: inelele apar aproape verticale -->
+        <!-- very tilted axis: the rings appear almost vertical -->
         <a-entity rotation="0 0 98">
           <a-sphere part-info="uranus" radius="0.2" segments-width="64" segments-height="48" material="src: assets/textures/uranus.jpg; roughness: 1; metalness: 0" animation="property: rotation; to: 0 -360 0; loop: true; dur: 30000; easing: linear"></a-sphere>
           <a-ring part-info="inele_uranus" radius-inner="0.30" radius-outer="0.33" segments-theta="96" rotation="-70 0 0"
@@ -229,7 +229,7 @@
       </a-entity>
     </a-entity>
 
-    <!-- ================= PAGINA 8: NEPTUN ================= -->
+    <!-- ================= PAGE 8: NEPTUNE ================= -->
     <a-entity mindar-image-target="targetIndex: 8" data-page="8"
                  smooth-pose space-backdrop="src: assets/backgrounds/8-neptun.jpg">
       <a-entity interactive-model position="0 0 0.3">

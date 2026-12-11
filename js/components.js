@@ -1,4 +1,4 @@
-// Dacă A-Frame nu s-a încărcat (de exemplu fără internet), afișăm un mesaj clar.
+// If A-Frame did not load (for example, no internet), show a clear message.
 if (typeof AFRAME === 'undefined') {
   window.addEventListener('DOMContentLoaded', () => {
     document.body.innerHTML =
@@ -9,19 +9,14 @@ if (typeof AFRAME === 'undefined') {
   throw new Error('A-Frame nu este încărcat');
 }
 
-// =====================================================================
-// Netezirea mișcării (anti-tremur)
-// =====================================================================
-// Poziția imaginii estimată de MindAR tremură puțin la fiecare cadru, deci și modelul.
-// Aici modelul se apropie doar treptat de poziția nouă:
-//   - mișcare mică (tremur): se mișcă puțin, deci stă liniștit;
-//   - mișcare mare (muți imaginea): se mișcă mult, deci te urmărește.
+
+// Motion smoothing (anti-jitter)
 
 AFRAME.registerComponent('smooth-pose', {
   schema: {
-    base: { default: 0.08 },    // cât urmărește la mișcări mici (mai mic = mai neted)
-    gain: { default: 3 },       // cât crește urmărirea la mișcări mari
-    max: { default: 0.8 }       // limita maximă
+    base: { default: 0.08 },    // how closely it follows small movements (lower = smoother)
+    gain: { default: 3 },       // how much the following grows for large movements
+    max: { default: 0.8 }       // upper limit
   },
   init: function () {
     const THREE = AFRAME.THREE;
@@ -31,7 +26,7 @@ AFRAME.registerComponent('smooth-pose', {
     const cp = new THREE.Vector3(), cq = new THREE.Quaternion(), cs = new THREE.Vector3();
     let has = false;
 
-    // când imaginea reapare, pornim direct din poziția nouă
+    // when the image reappears, start directly from the new position
     this.el.addEventListener('targetFound', () => { has = false; });
 
     const original = obj.updateMatrixWorld.bind(obj);
@@ -41,9 +36,9 @@ AFRAME.registerComponent('smooth-pose', {
         if (!has) {
           cp.copy(p); cq.copy(q); cs.copy(sc); has = true;
         } else {
-          const size = Math.max(cs.x, 1e-6);                 // lățimea imaginii
-          const move = cp.distanceTo(p) / size;              // mutarea, raportată la lățimea imaginii
-          const turn = cq.angleTo(q);                        // rotirea, în radiani
+          const size = Math.max(cs.x, 1e-6);                 // image width
+          const move = cp.distanceTo(p) / size;              // movement, relative to the image width
+          const turn = cq.angleTo(q);                        // rotation, in radians
           const aMove = Math.min(d.max, d.base + move * d.gain);
           const aTurn = Math.min(d.max, d.base + turn * d.gain * 3);
           cp.lerp(p, aMove);
@@ -57,19 +52,14 @@ AFRAME.registerComponent('smooth-pose', {
   }
 });
 
-// =====================================================================
-// Fundal cosmic în jurul imaginii
-// =====================================================================
-// În spatele scenei punem un plan mare cu imaginea cosmosului. Peste imaginea reală punem
-// un dreptunghi invizibil (ocluder): el „ascunde" planul cosmic în dreptunghiul imaginii,
-// deci acolo se vede camera, iar în jur se vede cosmosul.
-// Planul cosmic e legat de cameră, nu de imagine, ca să nu tremure odată cu ea.
+
+// Cosmic background around the image
 
 AFRAME.registerComponent('space-backdrop', {
   schema: {
     src: { type: 'string' },
-    pageHeight: { default: 1.4 },   // imaginile sunt 1000x1400: înălțimea = 1,4 × lățimea
-    size: { default: 110 }          // mărimea de bază a planului cosmic
+    pageHeight: { default: 1.4 },   // the images are 1000x1400: height = 1.4 × width
+    size: { default: 110 }          // base size of the cosmic plane
   },
   init: function () {
     const THREE = AFRAME.THREE;
@@ -79,8 +69,8 @@ AFRAME.registerComponent('space-backdrop', {
       new THREE.PlaneGeometry(1, d.pageHeight),
       new THREE.MeshBasicMaterial({ colorWrite: false })
     );
-    occluder.renderOrder = -1;   // se desenează primul
-    this.el.object3D.add(occluder);   // legat de imagine
+    occluder.renderOrder = -1;   // drawn first
+    this.el.object3D.add(occluder);   // attached to the image
 
     const tex = new THREE.TextureLoader().load(d.src);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -88,21 +78,21 @@ AFRAME.registerComponent('space-backdrop', {
       new THREE.PlaneGeometry(d.size, d.size),
       new THREE.MeshBasicMaterial({ map: tex })
     );
-    this.backdrop.visible = false;   // apare doar când imaginea e recunoscută
+    this.backdrop.visible = false;   // visible only while the image is recognized
 
-    // legat de cameră
+    // attached to the camera
     const camera = this.el.sceneEl.querySelector('a-camera');
     camera.object3D.add(this.backdrop);
 
     this.camera = camera;
-    this.depth = null;   // distanța fundalului față de cameră
+    this.depth = null;   // distance of the background from the camera
     this.el.addEventListener('targetFound', () => { this.backdrop.visible = true; this.depth = null; });
     this.el.addEventListener('targetLost', () => { this.backdrop.visible = false; });
   },
 
-  // La fiecare cadru: măsurăm distanța până la imagine și punem fundalul de 3 ori mai
-  // departe, ca să fie mereu în spatele planetei. Îl mărim proporțional, ca pe ecran
-  // să arate la fel.
+  // Every frame: measure the distance to the image and place the background 3 times
+  // farther, so it is always behind the planet. We scale it proportionally, so it
+  // looks the same on screen.
   tick: function () {
     if (!this.backdrop.visible) return;
     const THREE = AFRAME.THREE;
@@ -114,8 +104,8 @@ AFRAME.registerComponent('space-backdrop', {
     if (!(target > 0)) return;
     this.depth = this.depth === null ? target : this.depth + (target - this.depth) * 0.05;
     this.backdrop.position.z = -this.depth;
-    // Mărim planul ca să acopere tot ecranul, indiferent de forma ferestrei
-    // (ca background-size: cover). Câmpul vizual îl citim din matricea camerei.
+    // Scale the plane to cover the whole screen, whatever the window shape
+    // (like background-size: cover). The field of view is read from the camera matrix.
     const proj = this.el.sceneEl.camera.projectionMatrix.elements;
     const w = (2 * this.depth) / proj[0];
     const h = (2 * this.depth) / proj[5];
@@ -123,12 +113,87 @@ AFRAME.registerComponent('space-backdrop', {
   }
 });
 
-// =====================================================================
-// Textura inelelor lui Saturn
-// =====================================================================
-// Textura inelelor e o bandă îngustă. O întindem de la marginea interioară (0)
-// la cea exterioară (1) a inelului.
+// Rotation (drag) and zoom (mouse wheel or two fingers)
 
+AFRAME.registerComponent('interactive-model', {
+  init: function () {
+    const obj = this.el.object3D;
+    let lastX = null;      // previous finger position
+    let lastDist = null;   // previous distance between two fingers
+    let scale = 1;
+
+    const setScale = (s) => {
+      scale = Math.min(2.5, Math.max(0.5, s));   // zoom between 0.5x and 2.5x
+      obj.scale.set(scale, scale, scale);
+    };
+
+    // --- Rotation ---
+    const startDrag = (x) => { lastX = x; pointerMoved = 0; };
+    const drag = (x) => {
+      if (lastX === null) return;
+      const dx = x - lastX;
+      pointerMoved += Math.abs(dx);
+      obj.rotation.y += dx * 0.01;   // horizontal movement rotates the model
+      lastX = x;
+    };
+    const endDrag = () => { lastX = null; };
+
+    window.addEventListener('mousedown', (e) => startDrag(e.clientX));
+    window.addEventListener('mousemove', (e) => drag(e.clientX));
+    window.addEventListener('mouseup', endDrag);
+
+    // --- Touch: one finger = rotation, two fingers = zoom (pinch) ---
+    const touchDistance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX);
+      if (e.touches.length === 2) { lastDist = touchDistance(e.touches); lastX = null; pointerMoved = 99; }
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) drag(e.touches[0].clientX);
+      if (e.touches.length === 2 && lastDist) {
+        const d = touchDistance(e.touches);
+        setScale(scale * (d / lastDist));   // fingers move apart: zoom in
+        lastDist = d;
+      }
+    });
+    window.addEventListener('touchend', () => { endDrag(); lastDist = null; });
+
+    // --- Mouse wheel ---
+    window.addEventListener('wheel', (e) => setScale(scale * (e.deltaY < 0 ? 1.1 : 0.9)));
+
+    // --- Reset button ---
+    window.addEventListener('reset-models', () => { obj.rotation.set(0, 0, 0); setScale(1); });
+  }
+});
+
+// Touching a component (raycasting)
+
+AFRAME.registerComponent('part-info', {
+  schema: { type: 'string' },
+  init: function () {
+    const el = this.el;
+    el.classList.add('clickable');   // only objects with this class can be touched
+
+    // small "pulse" effect on touch
+    el.setAttribute('animation__pulse',
+      'property: scale; from: 1.3 1.3 1.3; to: 1 1 1; dur: 400; startEvents: pulse');
+
+    el.addEventListener('click', () => {
+      if (pointerMoved > 8) return;   // it was a drag, not a touch
+      const part = PARTS[this.data];
+      if (!part) return;
+      el.emit('pulse');
+      showInfo(part, true);
+    });
+  }
+});
+
+
+
+// Rings of Saturn and Uranus (radial-ring-uv).
+// The ring texture is a narrow strip. We stretch it from the inner edge (0)
+// to the outer edge (1) of the ring, so the bands look right.
 AFRAME.registerComponent('radial-ring-uv', {
   schema: { inner: { default: 0.25 }, outer: { default: 0.45 } },
   init: function () {
@@ -145,86 +210,5 @@ AFRAME.registerComponent('radial-ring-uv', {
     };
     this.el.addEventListener('object3dset', (e) => { if (e.detail.type === 'mesh') this.fix(); });
     this.fix();
-  }
-});
-
-// =====================================================================
-// Rotire (tragere) și zoom (rotița mouse-ului sau două degete)
-// =====================================================================
-
-AFRAME.registerComponent('interactive-model', {
-  init: function () {
-    const obj = this.el.object3D;
-    let lastX = null;      // poziția anterioară a degetului
-    let lastDist = null;   // distanța anterioară dintre două degete
-    let scale = 1;
-
-    const setScale = (s) => {
-      scale = Math.min(2.5, Math.max(0.5, s));   // zoom între 0.5x și 2.5x
-      obj.scale.set(scale, scale, scale);
-    };
-
-    // --- Rotire ---
-    const startDrag = (x) => { lastX = x; pointerMoved = 0; };
-    const drag = (x) => {
-      if (lastX === null) return;
-      const dx = x - lastX;
-      pointerMoved += Math.abs(dx);
-      obj.rotation.y += dx * 0.01;   // mișcarea pe orizontală rotește modelul
-      lastX = x;
-    };
-    const endDrag = () => { lastX = null; };
-
-    window.addEventListener('mousedown', (e) => startDrag(e.clientX));
-    window.addEventListener('mousemove', (e) => drag(e.clientX));
-    window.addEventListener('mouseup', endDrag);
-
-    // --- Atingere: un deget = rotire, două degete = zoom (pinch) ---
-    const touchDistance = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-
-    window.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) startDrag(e.touches[0].clientX);
-      if (e.touches.length === 2) { lastDist = touchDistance(e.touches); lastX = null; pointerMoved = 99; }
-    });
-    window.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) drag(e.touches[0].clientX);
-      if (e.touches.length === 2 && lastDist) {
-        const d = touchDistance(e.touches);
-        setScale(scale * (d / lastDist));   // degetele se depărtează: mărim
-        lastDist = d;
-      }
-    });
-    window.addEventListener('touchend', () => { endDrag(); lastDist = null; });
-
-    // --- Rotița mouse-ului ---
-    window.addEventListener('wheel', (e) => setScale(scale * (e.deltaY < 0 ? 1.1 : 0.9)));
-
-    // --- Butonul "Resetează" ---
-    window.addEventListener('reset-models', () => { obj.rotation.set(0, 0, 0); setScale(1); });
-  }
-});
-
-// =====================================================================
-// Atingerea unei componente (raycasting)
-// Din punctul atins pornește o rază; primul obiect „clickable" lovit primește un click.
-// =====================================================================
-
-AFRAME.registerComponent('part-info', {
-  schema: { type: 'string' },
-  init: function () {
-    const el = this.el;
-    el.classList.add('clickable');   // doar obiectele cu această clasă pot fi atinse
-
-    // mic efect de „puls" la atingere
-    el.setAttribute('animation__pulse',
-      'property: scale; from: 1.3 1.3 1.3; to: 1 1 1; dur: 400; startEvents: pulse');
-
-    el.addEventListener('click', () => {
-      if (pointerMoved > 8) return;   // a fost tragere, nu atingere
-      const part = PARTS[this.data];
-      if (!part) return;
-      el.emit('pulse');
-      showInfo(part, true);
-    });
   }
 });
