@@ -4,20 +4,18 @@ Acest fișier descrie proiectul pentru Claude Code. Citește-l în întregime î
 
 ## Contextul proiectului
 
-Proiect de laborator pentru cursul de Realitate Augmentată (master, USV).
+Proiect de laborator pentru cursul de Realitate Augmentată.
 
 Cerința laboratorului: o aplicație funcțională care **implementează și demonstrează concepte, algoritmi și/sau tehnici de interacțiune specifice AR**. Tehnologia este la alegere. Aplicația va fi prezentată live la laborator.
 
-Ideea: un **manual interactiv despre sistemul solar**. Utilizatorul îndreaptă camera (laptop sau telefon) spre o pagină tipărită din manual, iar deasupra paginii apare un model 3D al corpului ceresc descris pe acea pagină. Modelul poate fi rotit, mărit și atins pentru a afla informații despre componentele lui.
-
-Autoarea proiectului este front-end developer (React), dar este nouă în AR și 3D. Explică deciziile tehnice în limbaj simplu, în română.
+Ideea: un **manual interactiv despre sistemul solar**. Utilizatorul îndreaptă camera spre o pagină tipărită din manual, iar deasupra paginii apare un model 3D al corpului ceresc descris pe acea pagină. Modelul poate fi rotit, mărit și atins pentru a afla informații despre componentele lui.
 
 ## Tehnologii
 
 - **A-Frame 1.5.0** — scena 3D descrisă cu etichete asemănătoare HTML (construit peste Three.js).
 - **MindAR 1.2.5 (image tracking)** — recunoaște și urmărește imaginile tipărite.
 - **JavaScript simplu**, fără framework și fără pas de build. Librăriile se încarcă din CDN.
-- Modelele 3D, dacă se adaugă, sunt în format **glTF/GLB**.
+- Modelele 3D, dacă se adaugă, sunt în format **glTF/GLB**, în `assets/models/`.
 
 Librăriile se încarcă din **jsDelivr**:
 - `https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js`
@@ -25,40 +23,46 @@ Librăriile se încarcă din **jsDelivr**:
 
 Ordinea contează: întâi A-Frame, apoi MindAR, apoi scripturile proprii. Altfel apare eroarea `AFRAME is not defined`.
 
-Nu schimba librăriile și nu adăuga un framework (React, Vite etc.) fără să întrebi mai întâi. Simplitatea este intenționată: proiectul trebuie să poată fi explicat la prezentare.
+Nu schimba librăriile și nu adăuga un framework (React, Vite etc.) fără să întrebi mai întâi. 
 
 ## Starea actuală
 
-Există un prototip funcțional într-un singur fișier: `manual-ar.html`. Conține:
+Aplicația pornește din `index.html`, iar codul ei este în folderele `css/` și `js/` (vezi „Structura”).
 
-- 4 pagini recunoscute (`targetIndex` 0–3): Pământul, Marte, Saturn, Soarele.
-- Modele construite din forme simple (`a-sphere`, `a-ring`) cu culori, fără texturi.
-- Sateliți care orbitează (animație pe un „pivot” rotit).
-- Panou de informații care se schimbă când apare o pagină (evenimentele MindAR `targetFound` / `targetLost`).
-- Componenta `interactive-model`: rotire prin tragere (mouse și atingere), zoom cu rotița și cu două degete (pinch), limitat între 0.5x și 2.5x, resetare prin butonul „Resetează”.
-- Componenta `part-info`: atingerea unei componente afișează date despre ea (raycasting prin `cursor="rayOrigin: mouse"` și `raycaster="objects: .clickable"`), cu un efect de puls.
-- Variabila `pointerMoved` deosebește o tragere (rotire) de o atingere (selecție).
+**Pagini recunoscute** (`targetIndex` 0–8; ordinea NU urmează distanța față de Soare, ca primele patru să nu se schimbe):
+0 Pământul, 1 Marte, 2 Saturn, 3 Soarele, 4 Mercur, 5 Venus, 6 Jupiter, 7 Uranus, 8 Neptun.
 
-Fișierul `targets.mind` (amprentele imaginilor) **nu este generat de cod**. Autoarea îl creează manual cu compilatorul online MindAR (https://hiukim.github.io/mind-ar-js-doc/tools/compile), din 4 imagini, în ordinea: 0 Pământ, 1 Marte, 2 Saturn, 3 Soare. Nu încerca să-l generezi; dacă lipsește, spune-i autoarei ce să facă.
+**Funcționalități:**
+- Ecran de start cu butonul „Pornește camera” (MindAR cu `autoStart: false`) și mesaje clare pentru camera refuzată, lipsă, ocupată sau pagină fără HTTPS.
+- Ghidare cât timp nu e recunoscută nicio imagine: mesajul „Poziționează o imagine din Sistemul Solar în fața camerei” și un cadru de încadrare în proporția imaginilor (5:7).
+- Imagine nerecunoscută: dacă în cadru sunt multe detalii 3 secunde și nimic nu e recunoscut, cadrul și mesajul devin roșii. Este o estimare (MindAR nu semnalează imaginile străine). Pragurile sunt în `js/ui.js` (`UNKNOWN`); cu `?debug` în adresă se afișează valoarea măsurată.
+- Modele cu texturi reale (Solar System Scope, CC BY 4.0), rotație proprie, sateliți pe orbite, norii Pământului, inelele lui Saturn și Uranus, strălucirea Soarelui.
+- Fundal cosmic în jurul imaginii reale (`space-backdrop`): un ocluder invizibil în locul paginii lasă să se vadă camera, iar în jur apare cosmosul. Fundalul e legat de cameră, nu de pagină, ca să nu tremure.
+- Netezirea mișcării (`smooth-pose`) peste filtrul MindAR (`filterMinCF`, `filterBeta`), plus `warmupTolerance: 3; missTolerance: 3`.
+- Componenta `interactive-model`: rotire prin tragere, zoom cu rotița și cu două degete (0.5x–2.5x), butonul „Resetează”.
+- Componenta `part-info`: atingerea unei componente (raycasting) afișează informații despre ea, cu efect de puls. Variabila `pointerMoved` deosebește tragerea de atingere.
+- Eticheta „Locul în Sistemul Solar” pentru fiecare pagină.
+- Quiz: o întrebare cu butoane pentru fiecare imagine, scor (corecte din prima), cronometru fără limită și fereastră cu scorul final la închidere sau după 5 secunde fără imagine.
 
-## Structura dorită
+Fișierul `targets.mind` (amprentele imaginilor) **nu este generat de cod**. A fost creat manual cu compilatorul online MindAR (https://hiukim.github.io/mind-ar-js-doc/tools/compile), din cele 9 imagini de arătat camerei, compilate deodată, în ordinea numelor (0–8). Nu încerca să-l generezi; dacă lipsește sau trebuie refăcut. Orice modificare a unei imagini cere recompilarea tuturor celor 9. Imaginile nu mai sunt în folder (aplicația nu le folosește); se recuperează cu `git checkout a4acb22 -- pages`.
 
-Prima sarcină este împărțirea prototipului în fișiere separate, **fără să schimbi comportamentul**:
+## Structura
 
 ```
 /
 ├── index.html          scena A-Frame și elementele de interfață
 ├── css/
-│   └── style.css       stilurile panoului, butoanelor, ecranului de start
+│   ├── colors.css      culorile interfeței, ca variabile CSS (--accent, --panel etc.)
+│   └── style.css       stilurile panourilor, butoanelor, ecranelor, cadrului
 ├── js/
-│   ├── content.js      PAGES și PARTS (textele), separate de logică
-│   ├── ui.js           panoul de informații (showInfo, hideInfo)
-│   └── components.js   componentele A-Frame (interactive-model, part-info etc.)
+│   ├── content.js      PAGES, PARTS și QUIZ (textele), separate de logică
+│   ├── ui.js           ecranul de start, ghidarea, erorile camerei, imaginea nerecunoscută, panoul de informații
+│   ├── quiz.js         modul quiz
+│   └── components.js   componentele A-Frame (smooth-pose, space-backdrop, radial-ring-uv, interactive-model, part-info)
 ├── assets/
 │   ├── targets.mind    generat manual (vezi mai sus)
 │   ├── textures/       texturi pentru planete
-│   └── models/         modele .glb, dacă se adaugă
-├── pages/              imaginile paginilor de manual, pentru tipărit
+│   └── backgrounds/    fundalurile cosmice, câte unul pentru fiecare pagină
 ├── README.md
 └── CLAUDE.md
 ```
@@ -83,10 +87,9 @@ Textele din `PARTS` și `PAGES` sunt date reale despre corpuri cerești și vor 
 
 ## Cum se rulează
 
-Camera funcționează în browser doar pe **HTTPS** sau pe **localhost**.
+Camera funcționează în browser doar pe **localhost**.
 
 - **Laptop:** un server local în folderul proiectului, de exemplu `npx serve .` sau extensia Live Server din VS Code, apoi `http://localhost:<port>`.
-- **Telefon:** proiectul trebuie să fie pe HTTPS, de exemplu prin GitHub Pages sau Netlify. Alternativ, un tunel temporar.
 
 Deschiderea directă a fișierului (`file://`) nu funcționează.
 
@@ -96,42 +99,9 @@ Nu ai acces la o cameră, deci nu poți testa recunoașterea imaginilor. După f
 
 1. Verifică sintaxa JavaScript (de exemplu cu `node --check` pe fișierele din `js/`).
 2. Verifică că `index.html` încarcă toate fișierele în ordinea corectă și că nu există referințe la fișiere inexistente.
-3. Spune clar ce trebuie testat manual de autoare cu camera și ce comportament ar trebui să vadă.
+3. Spune clar ce trebuie testat manual cu camera și ce comportament ar trebui să vadă.
 
 Nu afirma că o funcție „merge” dacă nu a putut fi testată; spune că a fost verificată doar sintaxa.
-
-## Plan de lucru
-
-Lucrează pe etape, în ordine. După fiecare etapă, oprește-te, rezumă ce s-a schimbat și ce trebuie testat manual, apoi așteaptă confirmarea înainte de etapa următoare.
-
-### Etapa 1 — Restructurare
-Împarte `manual-ar.html` în structura de mai sus, fără schimbări de comportament. Adaugă un `README.md` cu pașii de rulare și de generare a `targets.mind`.
-
-### Etapa 2 — Ecran de start și ghidare
-- Ecran de start cu titlul aplicației și un buton „Pornește camera” (MindAR cu `autoStart: false`, pornit din buton).
-- Mesaj vizibil cât timp nu este recunoscută nicio pagină: „Îndreaptă camera spre o pagină din manual”.
-- Mesaj clar dacă accesul la cameră este refuzat sau camera lipsește.
-
-### Etapa 3 — Aspect mai realist
-- Texturi pentru planete și sateliți, puse local în `assets/textures/`. Folosește doar texturi cu licență care permite utilizarea (de exemplu domeniu public sau CC) și notează sursa și licența în `README.md`.
-- Rotația proprie a planetelor (separat de orbita sateliților).
-- Strălucire pentru Soare.
-
-### Etapa 4 — Interacțiuni suplimentare
-- **Quiz**: un mod în care aplicația cere „Atinge satelitul cel mai mare al lui Saturn” și verifică răspunsul. Întrebările stau în `content.js`.
-- **Evidențierea componentei selectate** (contur sau culoare), păstrată până la următoarea selecție.
-- Opțional: comparație de mărime între planete, la scară.
-
-### Etapa 5 — Pagini noi (opțional)
-Jupiter și Venus, după același model. Imaginile noi trebuie adăugate în compilatorul MindAR **după** cele existente, ca indicii 0–3 să nu se schimbe.
-
-### Etapa 6 — Materiale pentru prezentare
-- Pagini de manual gata de tipărit în `pages/` (sau instrucțiuni pentru alegerea imaginilor: multe detalii, contrast mare, fără zone uniforme mari — paginile doar cu text se recunosc prost).
-- Un document scurt `PREZENTARE.md` care explică, pe înțelesul unui public neinițiat, conceptele AR demonstrate:
-  - **image tracking** (recunoașterea imaginii și estimarea poziției ei față de cameră);
-  - **ancorarea** conținutului virtual pe obiectul real;
-  - **raycasting** pentru selectarea componentelor;
-  - **gesturi** de interacțiune: tragere pentru rotire, pinch pentru zoom.
 
 ## Ce să nu faci
 

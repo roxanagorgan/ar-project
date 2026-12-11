@@ -1,52 +1,33 @@
-// =====================================================================
-// CONȚINUTUL: textul pentru fiecare pagină și pentru fiecare componentă
-// Textele sunt ținute separat de logică, ca să le poți modifica fără să atingi codul.
-// =====================================================================
-
-// Ordinea paginilor = ordinea imaginilor încărcate în compilatorul MindAR
-// bg = fundalul cosmic afișat în locul camerei cât timp pagina e recunoscută
-// place = „locul” corpului ceresc în Sistemul Solar (distanțe medii față de Soare, conform NASA)
 const PAGES = [
   { title: 'Pământul',
     text: 'A treia planetă de la Soare și singura despre care știm că are viață. Are un singur satelit natural, Luna.',
-    bg: 'assets/backgrounds/0-pamant.jpg',
     place: 'Locul în Sistemul Solar: a 3-a planetă, la 1 UA (circa 150 milioane km) de Soare' },
   { title: 'Marte',
     text: 'A patra planetă de la Soare, numită „planeta roșie”. Are doi sateliți mici: Phobos și Deimos.',
-    bg: 'assets/backgrounds/1-marte.jpg',
     place: 'Locul în Sistemul Solar: a 4-a planetă, la circa 1,5 UA (228 milioane km) de Soare' },
   { title: 'Saturn',
     text: 'A șasea planetă de la Soare, o planetă gazoasă uriașă, cunoscută pentru inelele sale.',
-    bg: 'assets/backgrounds/2-saturn.jpg',
     place: 'Locul în Sistemul Solar: a 6-a planetă, la circa 9,5 UA (1,43 miliarde km) de Soare' },
   { title: 'Soarele',
     text: 'Steaua din centrul Sistemului Solar. Toate planetele se rotesc în jurul lui.',
-    bg: 'assets/backgrounds/3-soare.jpg',
     place: 'Locul în Sistemul Solar: centrul lui. 1 UA = distanța medie Pământ–Soare' },
-  // Paginile 4-8: date din NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/)
   { title: 'Mercur',
     text: 'Cea mai apropiată planetă de Soare și cea mai mică. Nu are sateliți.',
-    bg: 'assets/backgrounds/4-mercur.jpg',
     place: 'Locul în Sistemul Solar: prima planetă, la circa 0,39 UA (57,9 milioane km) de Soare' },
   { title: 'Venus',
     text: 'A doua planetă de la Soare și cea mai fierbinte. Se rotește în sens invers față de majoritatea planetelor.',
-    bg: 'assets/backgrounds/5-venus.jpg',
     place: 'Locul în Sistemul Solar: a 2-a planetă, la circa 0,72 UA (108,2 milioane km) de Soare' },
   { title: 'Jupiter',
     text: 'A cincea planetă de la Soare și cea mai mare din Sistemul Solar, o planetă gazoasă uriașă.',
-    bg: 'assets/backgrounds/6-jupiter.jpg',
     place: 'Locul în Sistemul Solar: a 5-a planetă, la circa 5,2 UA (778,5 milioane km) de Soare' },
   { title: 'Uranus',
     text: 'A șaptea planetă de la Soare. Axa ei este atât de înclinată, încât se rotește aproape „culcată”.',
-    bg: 'assets/backgrounds/7-uranus.jpg',
     place: 'Locul în Sistemul Solar: a 7-a planetă, la circa 19 UA (2,87 miliarde km) de Soare' },
   { title: 'Neptun',
     text: 'A opta și cea mai îndepărtată planetă de Soare, de un albastru intens.',
-    bg: 'assets/backgrounds/8-neptun.jpg',
     place: 'Locul în Sistemul Solar: a 8-a planetă, la circa 30 UA (4,5 miliarde km) de Soare' }
 ];
 
-// Textul afișat când atingi o componentă (cheia = valoarea din part-info="...")
 const PARTS = {
   pamant:  { title: 'Pământul',
              text: 'Diametru: aproximativ 12.742 km. Circa 71% din suprafață este acoperită de apă.' },
@@ -98,11 +79,6 @@ const PARTS = {
              text: 'Cel mai mare satelit al lui Neptun, cu un diametru de circa 2.707 km. Se rotește în jurul planetei în sens invers.' }
 };
 
-// =====================================================================
-// QUIZ: o întrebare pentru fiecare pagină, în aceeași ordine ca PAGES.
-// options[0] este MEREU răspunsul corect; butoanele sunt amestecate la afișare.
-// Răspunsurile se bazează pe informațiile din PAGES și PARTS și nu sunt scrise pe imagini.
-// =====================================================================
 const QUIZ = [
   { question: 'Ce satelit natural are Pământul?', options: ['Luna', 'Titan', 'Phobos'] },
   { question: 'Câți sateliți are Marte?', options: ['Doi', 'Unul', 'Patru'] },

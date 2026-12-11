@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sistemul Solar AR</title>
 
+  <link rel="stylesheet" href="css/colors.css">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- ORDINEA CONTEAZĂ: întâi A-Frame, apoi MindAR, apoi scripturile proprii.
-       Scripturile proprii sunt în <head>, fără defer, ca și componentele să fie
-       înregistrate înainte ca <a-scene> să fie citită de browser. -->
+  <!-- Ordinea contează: întâi A-Frame, apoi MindAR, apoi scripturile proprii. -->
 
-  <!-- A-Frame: descrie scena 3D cu etichete asemănătoare HTML -->
+  <!-- A-Frame: scena 3D -->
   <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"></script>
-  <!-- MindAR: recunoaște paginile tipărite și le urmărește -->
+  <!-- MindAR: recunoaște și urmărește imaginile -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <script src="js/content.js"></script>
@@ -23,24 +22,24 @@
 </head>
 
 <body>
-  <!-- Ecranul de start: camera pornește doar la apăsarea butonului -->
+  <!-- Ecranul de start -->
   <div id="start" class="screen">
     <h1>Sistemul Solar AR</h1>
     <p>Manual interactiv în realitate augmentată. Pornește camera, apoi poziționează o imagine din Sistemul Solar în fața ei.</p>
     <button id="start-button" disabled>Se încarcă…</button>
   </div>
 
-  <!-- Mesaj de eroare, dacă accesul la cameră e refuzat sau camera lipsește (textul vine din ui.js) -->
+  <!-- Eroare la pornirea camerei (textul vine din ui.js) -->
   <div id="error" class="screen" hidden>
     <h1>Camera nu a putut porni</h1>
     <p></p>
     <button id="retry-button">Încearcă din nou</button>
   </div>
 
-  <!-- Cadrul în care utilizatorul așază imaginea (doar ajutor vizual) -->
+  <!-- Cadrul în care se așază imaginea -->
   <div id="frame" hidden><span></span></div>
 
-  <!-- Ghidare, vizibilă cât timp nu e recunoscută nicio pagină -->
+  <!-- Mesaj de ghidare, cât timp nu e recunoscută nicio imagine -->
   <div id="guide" hidden>Poziționează o imagine din Sistemul Solar în fața camerei</div>
 
   <div id="info">
@@ -51,7 +50,7 @@
   <div id="place"></div>
   <button id="reset">Resetează</button>
 
-  <!-- Quiz: butonul apare după pornirea camerei, panoul doar în timpul quiz-ului -->
+  <!-- Quiz -->
   <button id="quiz-button" hidden>Quiz</button>
   <div id="quiz" hidden>
     <small></small>
@@ -61,20 +60,31 @@
     <button id="quiz-restart" hidden>De la început</button>
   </div>
 
+  <!-- Scorul final al quiz-ului -->
+  <div id="quiz-result" hidden>
+    <div class="box">
+      <h2>Scorul tău</h2>
+      <strong></strong>
+      <p></p>
+      <div class="buttons">
+        <button id="result-continue">Continuă quiz-ul</button>
+        <button id="result-close">Închide quiz-ul</button>
+      </div>
+    </div>
+  </div>
+
   <!--
-    assets/targets.mind = fișierul cu "amprentele" celor 9 pagini.
-    Îl generezi cu compilatorul MindAR din cele 4 imagini, ÎN ACEASTĂ ORDINE:
-    0 = Pământul, 1 = Marte, 2 = Saturn, 3 = Soarele, 4 = Mercur, 5 = Venus,
-    6 = Jupiter, 7 = Uranus, 8 = Neptun.
+    assets/targets.mind conține imaginile recunoscute, în această ordine:
+    0 Pământ, 1 Marte, 2 Saturn, 3 Soare, 4 Mercur, 5 Venus, 6 Jupiter, 7 Uranus, 8 Neptun.
   -->
   <a-scene
-    mindar-image="imageTargetSrc: ./assets/targets.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 10; warmupTolerance: 5; missTolerance: 10;"
+    mindar-image="imageTargetSrc: ./assets/targets.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 10; warmupTolerance: 3; missTolerance: 3;"
     color-space="sRGB"
     renderer="colorManagement: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <!-- cursor + raycaster: transformă atingerea/clicul într-o rază care caută obiecte .clickable -->
+    <!-- cursor + raycaster: atingerea trimite o rază care caută obiecte .clickable -->
     <a-camera position="0 0 0" look-controls="enabled: false"
               cursor="fuse: false; rayOrigin: mouse;"
               raycaster="far: 10000; objects: .clickable"></a-camera>
@@ -82,23 +92,22 @@
     <a-entity light="type: ambient; intensity: 0.5"></a-entity>
     <a-entity light="type: directional; intensity: 1.1" position="-1 1 1"></a-entity>
 
-    <!-- Unitatea de măsură: 1 = lățimea imaginii tipărite.
-         position z = cât de mult "iese" modelul din pagină, spre cameră. -->
+    <!-- Unitatea de măsură: 1 = lățimea imaginii. position z = cât „iese" modelul spre cameră. -->
 
     <!-- ================= PAGINA 0: PĂMÂNTUL ================= -->
     <a-entity mindar-image-target="targetIndex: 0" data-page="0"
                  smooth-pose space-backdrop="src: assets/backgrounds/0-pamant.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- texturi reale (hartă a Pământului + nori), vezi README pentru sursă și licență -->
+        <!-- texturi reale (sursa și licența sunt în README) -->
         <a-sphere part-info="pamant" radius="0.25" segments-width="64" segments-height="48"
                   material="src: assets/textures/earth.jpg; roughness: 1; metalness: 0"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 60000; easing: linear"></a-sphere>
-        <!-- norii: strat transparent puțin mai mare; negrul din imagine nu adaugă nimic (blending additiv) -->
+        <!-- norii: strat transparent, puțin mai mare decât planeta -->
         <a-sphere radius="0.255" segments-width="64" segments-height="48"
                   material="src: assets/textures/earth_clouds.jpg; shader: flat; transparent: true; blending: additive; opacity: 0.8; depthWrite: false"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 45000; easing: linear"></a-sphere>
 
-        <!-- pivot care se rotește → Luna orbitează -->
+        <!-- pivot care se rotește: Luna orbitează -->
         <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear">
           <a-sphere part-info="luna" radius="0.07" segments-width="64" segments-height="48" material="src: assets/textures/moon.jpg; roughness: 1; metalness: 0" position="0.45 0 0"></a-sphere>
         </a-entity>
@@ -126,12 +135,12 @@
     <a-entity mindar-image-target="targetIndex: 2" data-page="2"
                  smooth-pose space-backdrop="src: assets/backgrounds/2-saturn.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- tot sistemul e puțin înclinat, ca să se vadă inelele în perspectivă -->
+        <!-- sistemul e înclinat, ca să se vadă inelele -->
         <a-entity rotation="0 0 15">
           <a-sphere part-info="saturn" radius="0.2" segments-width="64" segments-height="48"
                   material="src: assets/textures/saturn.jpg; roughness: 1; metalness: 0"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 30000; easing: linear"></a-sphere>
-          <!-- inelele au textură reală (benzi + goluri); radial-ring-uv o întinde de la interior spre exterior -->
+          <!-- inelele, cu textură reală (radial-ring-uv o întinde corect) -->
           <a-ring part-info="inele" radius-inner="0.25" radius-outer="0.45" segments-theta="96"
                   radial-ring-uv="inner: 0.25; outer: 0.45"
                   rotation="-70 0 0"
@@ -148,11 +157,11 @@
     <a-entity mindar-image-target="targetIndex: 3" data-page="3"
                  smooth-pose space-backdrop="src: assets/backgrounds/3-soare.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- shader: flat = nu e afectat de lumini, pare că strălucește singur -->
+        <!-- flat: nu e afectat de lumini, pare că strălucește -->
         <a-sphere part-info="soare" radius="0.25" segments-width="64" segments-height="48"
                   material="shader: flat; src: assets/textures/sun.jpg"
                   animation="property: rotation; to: 0 360 0; loop: true; dur: 90000; easing: linear"></a-sphere>
-        <!-- strălucire: o sferă mai mare, transparentă, cu blending additiv -->
+        <!-- strălucire: sferă mai mare și transparentă -->
         <a-sphere radius="0.29" segments-width="32" segments-height="24"
                   material="shader: flat; color: #ff9a1f; transparent: true; opacity: 0.22; blending: additive; depthWrite: false"></a-sphere>
         <a-sphere part-info="pata" radius="0.035" position="0.08 0.06 0.23"
@@ -182,8 +191,8 @@
     <a-entity mindar-image-target="targetIndex: 6" data-page="6"
                  smooth-pose space-backdrop="src: assets/backgrounds/6-jupiter.jpg">
       <a-entity interactive-model position="0 0 0.3">
-        <!-- planeta și zona Marii Pete Roșii se rotesc împreună. Pata se vede din textură;
-             peste ea stă o sferă invizibilă (opacity 0), doar ca să poată fi atinsă -->
+        <!-- Jupiter și Marea Pată Roșie se rotesc împreună. Pata se vede în textură;
+             sfera invizibilă de peste ea există doar ca să poată fi atinsă -->
         <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
           <a-sphere part-info="jupiter" radius="0.26" segments-width="64" segments-height="48" material="src: assets/textures/jupiter.jpg; roughness: 1; metalness: 0"></a-sphere>
           <a-sphere part-info="marea_pata" radius="0.045" position="0.173 -0.089 0.173"

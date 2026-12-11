@@ -1,11 +1,5 @@
-// =====================================================================
-// PANOUL DE INFORMAȚII și reacția la apariția/dispariția paginilor
-// Se încarcă după content.js (folosește PAGES) și înaintea components.js
-// (care folosește showInfo și pointerMoved).
-// =====================================================================
-
-let visibleTargets = 0;   // câte pagini se văd acum în cameră
-let pointerMoved = 0;     // cât s-a mișcat degetul/mouse-ul de la apăsare (în pixeli)
+let visibleTargets = 0;   // câte imagini se văd acum în cameră
+let pointerMoved = 0;     // cât s-a mișcat degetul sau mouse-ul de la apăsare (pixeli)
 
 function showInfo(item, isPart) {
   const info = document.querySelector('#info');
@@ -18,8 +12,7 @@ function showInfo(item, isPart) {
   document.querySelector('#reset').style.display = 'block';
 }
 
-// Eticheta cu locul corpului ceresc în Sistemul Solar. Fundalul cosmic propriu-zis
-// este desenat în scena 3D de componenta space-backdrop (components.js), în jurul paginii.
+// Eticheta cu locul corpului ceresc în Sistemul Solar
 function setSpace(page) {
   const place = document.querySelector('#place');
   if (page) {
@@ -36,22 +29,16 @@ function hideInfo() {
 }
 
 // =====================================================================
-// ECRANUL DE START, GHIDAREA și ERORILE CAMEREI
+// Imagine nerecunoscută
 // =====================================================================
-
-// =====================================================================
-// IMAGINE NERECUNOSCUTĂ
-// =====================================================================
-// MindAR anunță doar când RECUNOAȘTE o imagine; nu știe să spună „asta e o imagine străină".
-// De aceea ghicim: dacă în interiorul cadrului sunt multe detalii (ceva este ținut acolo)
-// câteva secunde la rând și nimic nu e recunoscut, cadrul devine roșu.
-// Pragurile depind de fundalul din cameră. Deschide aplicația cu ?debug în adresă ca să
-// vezi pe ecran valoarea măsurată și să le reglezi.
+// MindAR anunță doar când recunoaște o imagine, nu și când vede una necunoscută.
+// De aceea estimăm: dacă în cadru sunt multe detalii câteva secunde și nimic nu e
+// recunoscut, cadrul devine roșu. Cu ?debug în adresă se vede valoarea măsurată.
 
 const UNKNOWN = {
-  on: 0.12,      // peste această proporție de „margini" considerăm că e ceva în cadru
-  off: 0.08,     // sub ea considerăm cadrul gol (două praguri, ca să nu pâlpâie)
-  seconds: 3     // cât așteptăm recunoașterea înainte să afișăm eroarea
+  on: 0.12,      // peste această valoare considerăm că e ceva în cadru
+  off: 0.08,     // sub ea considerăm cadrul gol
+  seconds: 3     // secunde de așteptare înainte de eroare
 };
 const GUIDE_TEXT = 'Poziționează o imagine din Sistemul Solar în fața camerei';
 const UNKNOWN_TEXT = 'Nu recunosc imaginea. Folosește una dintre imaginile din Sistemul Solar și ține-o întreagă în cadru, fără reflexii.';
@@ -61,7 +48,7 @@ const sample = document.createElement('canvas');
 sample.width = 100;
 sample.height = 140;
 
-// Proporția de pixeli aflați pe o „margine" (diferență mare de luminozitate față de vecini)
+// Cât de detaliată e o zonă: proporția pixelilor care diferă mult de vecinii lor
 function detailAmount(source, sx, sy, sw, sh) {
   const ctx = sample.getContext('2d', { willReadFrequently: true });
   const { width: w, height: h } = sample;
@@ -81,12 +68,12 @@ function detailAmount(source, sx, sy, sw, sh) {
   return edges / ((w - 1) * (h - 1));
 }
 
-// Zona din imaginea camerei care se vede în interiorul cadrului de pe ecran
+// Măsoară detaliile din zona camerei care se vede în interiorul cadrului
 function detailInFrame() {
   const video = document.querySelector('video');
   if (!video || !video.videoWidth) return null;
   const frame = document.querySelector('#frame span').getBoundingClientRect();
-  const shown = video.getBoundingClientRect();   // MindAR mărește și decupează video-ul pe ecran
+  const shown = video.getBoundingClientRect();   // video-ul poate fi mărit și decupat pe ecran
   const scale = video.videoWidth / shown.width;
   return detailAmount(video, (frame.left - shown.left) * scale, (frame.top - shown.top) * scale,
     frame.width * scale, frame.height * scale);
@@ -113,7 +100,7 @@ function checkUnknownImage() {
   if (location.search.includes('debug')) showDebug(detail);
 }
 
-// Doar cu ?debug în adresă: o casetă separată cu valoarea măsurată și starea
+// Doar cu ?debug în adresă: afișează valoarea măsurată
 function showDebug(detail) {
   let box = document.querySelector('#debug');
   if (!box) {
@@ -128,21 +115,21 @@ function showDebug(detail) {
 
 function setGuide(visible) {
   document.querySelector('#guide').hidden = !visible;
-  document.querySelector('#frame').hidden = !visible;   // cadrul apare și dispare odată cu mesajul
+  document.querySelector('#frame').hidden = !visible;   // cadrul apare odată cu mesajul
   detailSince = null;
-  setUnknown(false);   // de fiecare dată o luăm de la zero (cadru alb, mesajul obișnuit)
+  setUnknown(false);   // cadru alb, mesaj obișnuit
 }
 
-// MindAR spune doar că „video a eșuat". Ca să explicăm DE CE, cerem noi camera încă o dată:
-// browserul răspunde cu numele erorii.
+// MindAR spune doar că pornirea camerei a eșuat. Ca să aflăm motivul, cerem camera
+// încă o dată: browserul răspunde cu tipul erorii.
 async function cameraErrorMessage() {
-  // pe adrese care nu sunt HTTPS sau localhost, browserul nu oferă deloc acces la cameră
+  // fără HTTPS sau localhost, browserul nu oferă acces la cameră
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     return 'Browserul nu permite folosirea camerei aici. Deschide aplicația prin HTTPS sau pe localhost, în Chrome, Safari sau Firefox.';
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    stream.getTracks().forEach((track) => track.stop());   // eliberăm camera imediat
+    stream.getTracks().forEach((track) => track.stop());   // eliberăm camera
   } catch (error) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
       return 'Accesul la cameră a fost refuzat. Permite camera din setările browserului (sau ale sistemului), apoi încearcă din nou.';
@@ -161,7 +148,7 @@ function setupStart() {
   const scene = document.querySelector('a-scene');
   const button = document.querySelector('#start-button');
 
-  // butonul devine activ abia când scena 3D (și deci MindAR) e pregătită
+  // butonul se activează când scena e pregătită
   const enable = () => { button.disabled = false; button.textContent = 'Pornește camera'; };
   if (scene.renderStarted) enable();
   else scene.addEventListener('renderstart', enable);
@@ -186,9 +173,9 @@ function setupStart() {
   document.querySelector('#retry-button').addEventListener('click', () => location.reload());
 }
 
-// Când o pagină apare sau dispare din cameră (evenimentele MindAR)
+// Când o imagine apare sau dispare din cameră (evenimentele MindAR)
 window.addEventListener('DOMContentLoaded', () => {
-  // Dacă A-Frame nu s-a încărcat, components.js a înlocuit deja pagina cu un mesaj de eroare
+  // dacă A-Frame nu s-a încărcat, components.js a afișat deja un mesaj de eroare
   if (typeof AFRAME === 'undefined') return;
 
   setupStart();
